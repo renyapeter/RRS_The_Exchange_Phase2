@@ -109,6 +109,8 @@ const SONGS = {
   end:    { bpm: 92, wave: 'triangle', vol: 0.04, mel: [69, 0, 0, 76, 0, 0, 74, 0, 72, 0, 0, 71, 0, 0, 67, 0, 69, 0, 0, 72, 0, 76, 0, 81, 79, 0, 0, 76, 0, 0, 0, 0], bass: [33, 33, 29, 29, 31, 31, 28, 28] },
   boss:   { bpm: 172, wave: 'square', vol: 0.022, mel: [64, 64, 67, 64, 70, 69, 67, 64, 62, 62, 65, 62, 69, 67, 65, 62, 64, 0, 64, 67, 0, 71, 72, 71, 69, 67, 69, 0, 64, 0, 0, 0], bass: [40, 40, 43, 43, 46, 46, 45, 45] },
   cave:   { bpm: 100, wave: 'triangle', vol: 0.045, mel: [64, 0, 67, 0, 71, 0, 69, 67, 64, 0, 62, 0, 64, 0, 0, 0, 60, 0, 64, 0, 67, 0, 66, 64, 62, 0, 59, 0, 60, 0, 0, 0], bass: [40, 40, 36, 36, 38, 38, 35, 35] },
+  cherry: { bpm: 104, wave: 'triangle', vol: 0.04, mel: [76, 0, 79, 81, 0, 79, 76, 0, 74, 0, 76, 0, 72, 0, 0, 0, 79, 0, 81, 84, 0, 81, 79, 0, 76, 79, 76, 74, 72, 0, 0, 0], bass: [45, 45, 52, 52, 41, 41, 48, 48] },
+  deep:   { bpm: 70, wave: 'sine', vol: 0.05, mel: [45, 0, 0, 0, 48, 0, 0, 47, 0, 0, 0, 0, 44, 0, 0, 0, 45, 0, 0, 52, 0, 0, 51, 0, 0, 0, 48, 0, 0, 0, 0, 0], bass: [21, 21, 21, 21, 20, 20, 23, 23] },
   win:    { bpm: 140, wave: 'square', vol: 0.03, mel: [72, 76, 79, 84, 0, 79, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0], bass: [48, 52, 55, 48, 0, 0, 0, 0] },
 };
 const music = { song: null, step: 0, next: 0 };
@@ -127,7 +129,7 @@ setInterval(() => {
 
 // ---------- input ----------
 const keys = Object.create(null), pressed = Object.create(null);
-const NOSCROLL = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'ShiftRight', 'Slash', 'Quote', 'Backslash']);
+const NOSCROLL = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'ShiftRight', 'Slash', 'Quote', 'Backslash']);
 addEventListener('keydown', e => {
   if (NOSCROLL.has(e.code)) e.preventDefault();
   if (!keys[e.code]) pressed[e.code] = true;
@@ -162,9 +164,10 @@ const MAPS = [
   { name: 'OVERWORLD', stars: 1, tier: 'EASY', levels: [1, 2, 6, 3], sword: 0, color: '#7fd650', insp: 'Super Mario Bros. 1-1 x Minecraft Overworld', desc: ['3 levels incl. Mineshaft Caves', 'Boss: the Ghost Miner'] },
   { name: 'THE NETHER', stars: 2, tier: 'MEDIUM', levels: [4, 7], sword: 1, color: '#ff6b3d', insp: 'Mario lava castles x Minecraft Nether', desc: ['Lava pits + Nether Fortress', 'Swing at ghast fireballs!'] },
   { name: 'THE END', stars: 3, tier: 'HARD', levels: [8, 5], sword: 2, color: '#c77dff', insp: 'Mario boss battles x Minecraft The End', desc: ['End Islands: endermen + void', 'Boss: the Ender Dragon'] },
+  { name: 'CHERRY GROVE', stars: 2, tier: 'MEDIUM', levels: [9, 10], sword: 1, color: '#ff8fc8', insp: 'MC 1.20 Cherry Grove x Ancient City + Warden', desc: ['Blossom forest + a portal', 'Ancient City: the Warden'] }, // [P2] new world
 ];
-const THEME = { 1: 'over', 2: 'over', 3: 'night', 4: 'nether', 5: 'end', 6: 'cave', 7: 'nether', 8: 'end' };
-const LEVEL_NAME = { 1: 'GREEN HILLS', 2: 'CREEPER COUNTRY', 3: 'BOSS: THE GHOST MINER', 4: 'LAVA LAKES', 5: 'THE END: SLAY THE DRAGON', 6: 'MINESHAFT CAVES', 7: 'NETHER FORTRESS', 8: 'END ISLANDS' };
+const THEME = { 1: 'over', 2: 'over', 3: 'night', 4: 'nether', 5: 'end', 6: 'cave', 7: 'nether', 8: 'end', 9: 'cherry', 10: 'deep' };
+const LEVEL_NAME = { 1: 'GREEN HILLS', 2: 'CREEPER COUNTRY', 3: 'BOSS: THE GHOST MINER', 4: 'LAVA LAKES', 5: 'THE END: SLAY THE DRAGON', 6: 'MINESHAFT CAVES', 7: 'NETHER FORTRESS', 8: 'END ISLANDS', 9: 'CHERRY GROVE', 10: 'TELEPORTED: THE ANCIENT CITY' };
 const SWORDS = [
   { n: 'WOOD', dmg: 1, reach: 26, c: '#b07a3c', cost: 0 },
   { n: 'STONE', dmg: 2, reach: 32, c: '#9a9a9a', cost: 12 },
@@ -182,7 +185,7 @@ function makeLevel(n) {
   if (n === 5) return endArena();
   const nether = n === 4 || n === 7;
   const rng = mulberry(n * 9973 + 7), ri = (a, b) => a + Math.floor(rng() * (b - a + 1));
-  const w = { 1: 230, 2: 270, 4: 250, 6: 250, 7: 260, 8: 240 }[n] || 250;
+  const w = { 1: 230, 2: 270, 4: 250, 6: 250, 7: 260, 8: 240, 9: 230, 10: 240 }[n] || 250;
   const g = Array.from({ length: ROWS }, () => new Array(w).fill('.'));
   const set = (x, y, c) => { if (x >= 0 && x < w && y >= 0 && y < ROWS) g[y][x] = c; };
   for (let x = 0; x < w; x++) { set(x, 15, '#'); set(x, 16, 'X'); }
@@ -214,6 +217,10 @@ function makeLevel(n) {
     ? ['pit', 'tower', 'pit', 'creeper', 'pit', 'flat', 'tower', 'pit', 'perch', 'qrow', 'pit', 'creeper', 'tower']
     : nether
     ? ['ghast', 'pit', 'blaze', 'flat', 'pit', 'tower', 'ghast', 'blaze', 'pit', 'pipe', 'ghast', 'qrow', 'blaze', 'pit', 'perch', 'ghast', 'flat', 'blaze']
+    : n === 9 // [P2] Cherry Grove
+    ? ['flat', 'qrow', 'pit', 'tower', 'creeper', 'perch', 'pipe', 'qrow', 'creeper', 'pit', 'tower', 'flat', 'creeper', 'pipe']
+    : n === 10 // [P2] Ancient City
+    ? ['tower', 'pit', 'creeper', 'qrow', 'perch', 'tower', 'pit', 'flat', 'creeper', 'tower', 'pipe', 'pit', 'qrow']
     : n === 1
     ? ['flat', 'qrow', 'pit', 'tower', 'creeper', 'pipe', 'perch', 'qrow', 'creeper', 'pit', 'tower', 'flat', 'creeper', 'perch', 'pipe']
     : ['creeper', 'tower', 'pit', 'qrow', 'perch', 'creeper', 'pipe', 'tower', 'pit', 'creeper', 'qrow', 'perch', 'tower', 'creeper', 'pipe', 'pit', 'creeper'];
@@ -334,6 +341,7 @@ const REGROW = 15;
 function breakTile(tx, ty) {
   const c = tile(tx, ty); if (!BREAKABLE.has(c)) return;
   setTile(tx, ty, '.');
+  if (c === '?') blockItem(tx, ty); // [P2 fix] a blasted ? block used to lose its power-up forever: drop it now
   G.lvl.regen.push({ x: tx, y: ty, c: c === '?' ? 'U' : c, t: REGROW });
 }
 function updateRegen(dt) {
@@ -425,7 +433,7 @@ const nameOf = p => charOf(p).name;
 G.chars = loadChars();
 
 // ---------- saved progress (browser localStorage) ----------
-const REC_KEY = 'bb_records', SAVE_KEY = 'bb_save', LEVEL_ORDER = [1, 2, 6, 3, 4, 7, 8, 5];
+const REC_KEY = 'bb_records', SAVE_KEY = 'bb_save', LEVEL_ORDER = [1, 2, 6, 3, 4, 7, 8, 5, 9, 10];
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null); // ignore corrupted values
 function getRecords() { const r = store.get(REC_KEY, {}); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; }
 const teamScore = () => G.p.reduce((a, p) => a + (p.score || 0), 0);
@@ -444,7 +452,7 @@ function recordLevel(n, cleared) {
 const baseHearts = () => 3 + clamp(G.bonusHearts || 0, 0, 2);
 function saveRun() {
   if (G.race) return;
-  store.set(SAVE_KEY, { map: G.map, li: G.li, diffIdx: G.diffIdx, players: G.players, coins: G.coins, sword: G.sword, lives: G.lives, time: G.time, scores: G.p.map(p => p.score || 0), bonusHearts: G.bonusHearts || 0, wolves: (G.wolves || []).map(w => w.owner), perks: [...(G.perks || [])], blocks: G.blocks || 0, ts: Date.now() });
+  store.set(SAVE_KEY, { map: G.map, li: G.li, diffIdx: G.diffIdx, players: G.players, coins: G.coins, sword: G.sword, lives: G.lives, time: G.time, scores: G.p.map(p => p.score || 0), bonusHearts: G.bonusHearts || 0, valuables: G.valuables || {}, wolves: (G.wolves || []).map(w => w.owner), perks: [...(G.perks || [])], blocks: G.blocks || 0, ts: Date.now() });
 }
 function getSave() {
   const v = store.get(SAVE_KEY, null);
@@ -459,9 +467,10 @@ function continueRun() {
   G.coins = Math.max(0, num(v.coins) || 0); G.sword = clamp(num(v.sword) || 0, 0, 3); G.lives = Math.max(1, num(v.lives) || 1);
   G.time = Math.max(0, num(v.time) || 0); G.li = v.li;
   G.bonusHearts = clamp(num(v.bonusHearts) || 0, 0, 2); G.p.forEach(p => { p.maxhp = baseHearts(); });
+  G.valuables = {}; if (v.valuables && typeof v.valuables === 'object') for (const k in VALUABLES) { const c = num(v.valuables[k]); if (c) G.valuables[k] = clamp(Math.floor(c), 0, 999); }
   G.wolves = (Array.isArray(v.wolves) ? v.wolves : []).filter(id => id === 0 || (id === 1 && G.players === 2)).slice(0, 2).map(id => ({ owner: id, x: 0, y: 0, w: 26, h: 18, vx: 0, vy: 0, face: 1, atk: 0, anim: 0 }));
   G.perks = new Set(Array.isArray(v.perks) ? v.perks.filter(k => PERKS[k]) : []); G.blocks = clamp(num(v.blocks) || 0, 0, MAX_BLOCKS); G.raceT = null; G.best = store.get(bestKey(), null);
-  loadLevel(MAPS[G.map].levels[G.li]); G.state = 'play'; banner('PROGRESS LOADED', 1.5);
+  loadLevel(MAPS[G.map].levels[G.li], true); G.state = 'play'; banner('PROGRESS LOADED', 1.5);
   return true;
 }
 function newGame() {
@@ -471,20 +480,20 @@ function newGame() {
   G.p.forEach(p => { p.score = 0; p.lives = G.diff.lives; p.keys = 0; p.cp = null; p.finished = false; });
   G.raceT = null;
   G.coins = 0; G.lives = G.diff.lives; G.sword = MAPS[G.map].sword; G.time = 0; G.li = 0;
-  G.bonusHearts = 0; G.perks = new Set(); G.blocks = 0; G.wolves = [];
+  G.bonusHearts = 0; G.perks = new Set(); G.blocks = 0; G.wolves = []; G.valuables = {};
   G.best = store.get(bestKey(), null);
   loadLevel(MAPS[G.map].levels[0]); G.state = 'play';
 }
-function loadLevel(n) {
+function loadLevel(n, resumed) {
   G.lvlStartT = G.time; G.lvlStartPts = teamScore();
-  recordLevel(n, false);
+  if (!resumed) recordLevel(n, false); // [P2 fix] continuing a run no longer counts as a new play
   G.level = n; G.lvl = makeLevel(n); G.proj = []; G.parts = []; G.texts = []; G.cp = null; G.overT = 0;
   const boss = G.lvl.mobs.find(m => m.type === 'boss' || m.type === 'dragon');
   if (boss) { boss.hp = boss.maxhp = Math.round(G.diff.bossHp * (boss.type === 'dragon' ? 1.5 : 1)); }
   G.spawnT = 3;
-  placeChests(); loadGhost(); G.lvlHurt = false; G.hitstop = 0; G.slowmo = 0; G.toasts = G.toasts || [];
+  placeChests(); placeSensors(); if (n === 10) { G.flash = 0.9; unlock('portal'); } loadGhost(); G.lvlHurt = false; G.hitstop = 0; G.slowmo = 0; G.toasts = G.toasts || [];
   if (G.wolves) G.wolves = G.wolves.filter(w => G.p.some(q => q.id === w.owner)).map(w => { const o = G.p.find(q => q.id === w.owner); return Object.assign(w, { x: o.x - 26, y: o.y + o.h - w.h - 2, vx: 0, vy: 0 }); });
-  G.dayT = 0; G.night = false; G.boltT = null; G.flash = 0; G.storm = G.lvl.theme === 'over' && Math.random() < 0.5; // [P2] day/night + storms
+  G.dayT = 0; G.night = false; G.boltT = null; G.storm = G.lvl.theme === 'over' && Math.random() < 0.5; // [P2] day/night + storms
   G.p.forEach((p, i) => {
     if (p.crouch) { p.crouch = false; p.h = p.big ? 42 : 30; }
     p.keys = 0; p.cp = null;
@@ -576,7 +585,7 @@ function updatePlayer(p, dt) {
   moveBody(p, dt);
   const mate = G.race ? null : G.p.find(q => q !== p && !q.dead); // [P2 fix] race exploit: boosting off your opponent
   if (mate && p.vy > 0 && overlap(p, mate) && p.y + p.h - mate.y < 14) {
-    p.y = mate.y - p.h - 0.5;
+    { const py0 = p.y; p.y = mate.y - p.h - 0.5; if (boxHits(p)) p.y = py0; } // [P2 fix] same clip on team boost
     if (held(k.j)) { p.vy = -1050; SFX.power(); floatText(midX(p), p.y - 8, 'TEAM BOOST!', '#7fe0ff'); burst(midX(p), p.y + p.h, '#7fe0ff', 10, 160, 3); }
     else { p.vy = -420; SFX.jump(); }
   }
@@ -678,7 +687,7 @@ function hurtPlayer(p, amount, srcX, kbx, kby, kind) {
   if (hasPerk('blast') && (kind === 'creeper' || kind === 'bomb' || kind === 'ghast')) { amount = Math.min(amount, 1); kbx *= 0.5; }
   if (p.dead || p.finished || p.inv > 0 || p.star > 0) return false;
   const dir = Math.sign(midX(p) - srcX) || 1;
-  if (p.blocking && p.shield) {
+  if (p.blocking && p.shield && (Math.sign(srcX - midX(p)) || p.face) === p.face) { // [P2 fix] shields only block attacks from the front
     p.shield.hp -= SHIELD_DMG[kind] || 20; p.vx = dir * kbx * 0.35; p.kb = 0.1; p.inv = 0.25;
     SFX.block(); burst(midX(p) + p.face * 12, midY(p), '#bfe3ff', 6, 140, 3);
     if (p.shield.hp <= 0) { p.shield = null; p.blocking = false; SFX.shieldBreak(); banner('SHIELD BROKE!', 1.2); burst(midX(p), midY(p), '#8a5a2b', 14, 240, 4); }
@@ -747,6 +756,7 @@ function killMob(m, by) {
   if (m.dead) return;
   m.dead = true;
   if (by && by.score != null) { unlock('first'); comboKill(by, m); }
+  if (m.type === 'warden') { G.warden = null; unlock('warden'); if (by && by.score != null) { by.score += 1000; giveValuables(by, 0, m, 'echo', 3); } banner('THE WARDEN IS DEFEATED!', 2); G.shake = 0.6; }
   if (m.type === 'skeleton' && !G.race && Math.random() < 0.3) G.lvl.items.push(makeItem('bone', midX(m) - 10, m.y, false)); // [P2] bones tame wolves
   if (by && by.score != null) { const pts = m.type === 'boss' || m.type === 'dragon' ? 2000 : m.type === 'crystal' ? 300 : 100; by.score += pts; floatText(midX(m), m.y - 18, '+' + pts, by.id ? '#5ef07a' : '#ff8a8a'); }
   if (m.type === 'boss' || m.type === 'dragon') { bossDefeated(m); return; }
@@ -772,6 +782,7 @@ function updateMob(m, dt) {
   m.anim += dt; m.hurt = Math.max(0, m.hurt - dt); m.cd -= dt;
   if (m.type === 'boss') return updateBoss(m, dt);
   if (m.type === 'dragon') return updateDragon(m, dt);
+  if (m.type === 'warden') return updateWarden(m, dt); // [P2]
   if (m.fly) return updateFlyer(m, dt);
   const tgt = nearest(m), spd = G.diff.spd * (G.night ? 1.25 : 1); // [P2] mobs are bolder at night
   if (m.kb > 0) m.kb -= dt;
@@ -808,7 +819,7 @@ function updateMob(m, dt) {
   for (const p of G.p) {
     if (p.dead || !overlap(p, m) || m.dead) continue;
     if (p.vy > 60 && p.y + p.h - m.y < 16) { // stomp
-      p.vy = -430; p.y = m.y - p.h - 0.5; SFX.bump();
+      const py0 = p.y; p.vy = -430; p.y = m.y - p.h - 0.5; if (boxHits(p)) p.y = py0; SFX.bump(); // [P2 fix] stomping under a low ceiling snapped you into the block
       if (m.type === 'creeper') { if (m.fuse < 0) { m.fuse = 0.9; SFX.hiss(); bump('stompC', 5, 'whisper'); } } else hurtMob(m, 2, 0, p);
       continue;
     }
@@ -1063,7 +1074,7 @@ function levelClear() {
   recordLevel(G.level, true);
   if (!G.lvlHurt) unlock('clean'); saveGhost();
   G.state = 'clear'; G.timer = 2.2; G.coins += 10; SFX.clear(); banner('LEVEL CLEAR! +10', 2.2);
-  alive().forEach(p => { p.score = (p.score || 0) + 500; });
+  G.p.filter(p => !p.finished && (!p.dead || p.respawn > 0)).forEach(p => { p.score = (p.score || 0) + 500; }); // [P2 fix] partner respawning at the flag missed the bonus
 }
 const SHOP = [
   { id: 'sword', label: () => G.sword < 3 ? `UPGRADE SWORD -> ${SWORDS[G.sword + 1].n}` : 'SWORD MAXED', cost: () => G.sword < 3 ? SWORDS[G.sword + 1].cost : null },
@@ -1198,10 +1209,10 @@ function updateCustom() {
   if (hit1('Space')) { store.set('bb_chars', G.chars); newGame(); }
 }
 function update(dt) {
-  if (hit1('KeyM')) setMuted(!muted);
+  if (hit1('KeyM') && !(G.state === 'custom' && G.cust && G.cust.typing >= 0)) setMuted(!muted); // [P2 fix] typing an M in a name toggled mute
   if (G.msg) { G.msg.t -= dt; if (G.msg.t <= 0) G.msg = null; }
   setSong(G.state === 'title' || G.state === 'maps' || G.state === 'custom' ? 'title' : G.state === 'win' || G.state === 'results' ? 'win' : G.state === 'over' ? null
-    : G.lvl ? { over: 'over', night: 'boss', nether: 'nether', end: 'end', cave: 'cave' }[G.lvl.theme] : 'title');
+    : G.lvl ? { over: 'over', night: 'boss', nether: 'nether', end: 'end', cave: 'cave', cherry: 'cherry', deep: 'deep' }[G.lvl.theme] : 'title');
   if (G.state === 'ach') { if (hit1('KeyA', 'Escape', 'Enter', 'Backspace')) G.state = 'title'; return; }
   if (G.state === 'title') {
     if (hit1('KeyA')) { G.state = 'ach'; SFX.menu(); return; }
@@ -1233,6 +1244,8 @@ function update(dt) {
     return;
   }
   if (G.state === 'over' || G.state === 'win' || G.state === 'results') { if (hit1('Enter', 'Space')) G.state = 'title'; return; }
+  if (G.state === 'inv') { if (hit1('KeyI', 'Escape', 'KeyP', 'Tab')) G.state = 'play'; return; } // [P2] inventory
+  if (G.state === 'play' && hit1('KeyI', 'Tab')) { G.state = 'inv'; SFX.menu(); return; }
   if (G.state === 'play' && hit1('KeyP', 'Escape')) { G.state = 'pause'; return; }
   if (G.hitstop > 0) { G.hitstop -= dt; return; } // [P2] hit-stop: a tiny freeze on big hits
 
@@ -1353,6 +1366,18 @@ function makeThemedTile(c, theme) {
     if (c === 'B') { px(0, 0, T, T, '#a8824e'); g.fillStyle = '#7a5a30'; for (let y = 0; y < T; y += 8) g.fillRect(0, y + 7, T, 1); g.fillRect(10, 0, 1, 8); g.fillRect(22, 8, 1, 8); g.fillRect(6, 16, 1, 8); g.fillRect(26, 24, 1, 8); return o; }
     if (c === 'T') { px(0, 0, T, T, '#6b4a2a'); px(4, 0, 4, T, '#8a6238'); px(20, 0, 3, T, '#4a3218'); return o; }
   }
+  if (theme === 'cherry') { // [P2] cherry grove: green grass dusted with petals, pink cherry planks, cherry logs
+    if (c === '#' || c === 'D') { speck('#8b5a2b', ['#6e4520', '#a0703c'], 18); if (c === '#') { px(0, 0, T, 8, '#6fc24a'); px(0, 0, T, 2, '#8fe06a'); for (let i = 0; i < 5; i++) px(Math.floor(r() * 7) * 4, Math.floor(r() * 2) * 4, 4, 4, r() < 0.5 ? '#ffb7d5' : '#ff8fc8'); } return o; }
+    if (c === 'G') { speck('#7d7d7d', ['#5e5e5e', '#9a9a9a'], 20); px(0, 0, T, 8, '#6fc24a'); px(4, 2, 4, 4, '#ffb7d5'); px(20, 0, 4, 4, '#ff8fc8'); return o; }
+    if (c === 'B') { px(0, 0, T, T, '#f0b8cc'); g.fillStyle = '#c98aa2'; for (let y = 0; y < T; y += 8) g.fillRect(0, y + 7, T, 1); g.fillRect(12, 0, 1, 8); g.fillRect(24, 8, 1, 8); g.fillRect(6, 16, 1, 8); g.fillRect(18, 24, 1, 8); px(0, 0, T, 1, '#ffd6e5'); return o; }
+    if (c === 'T') { px(0, 0, T, T, '#4a2a3a'); px(5, 0, 5, T, '#6a3f54'); px(22, 0, 3, T, '#33202a'); return o; }
+  }
+  if (theme === 'deep') { // [P2] ancient city: deepslate, sculk, deepslate bricks
+    if (c === '#' || c === 'D') { speck('#2f2f36', ['#26262c', '#3a3a42', '#1e1e24'], 24); if (c === '#') { px(0, 0, T, 5, '#0d3b44'); for (let i = 0; i < 4; i++) px(Math.floor(r() * 8) * 4, 4 + Math.floor(r() * 3) * 4, 4, 4, r() < 0.4 ? '#29dfd0' : '#0f4c57'); } return o; }
+    if (c === 'G') { speck('#3a3a42', ['#2c2c33', '#4a4a52'], 20); px(0, 0, T, 5, '#0d3b44'); px(8, 1, 4, 3, '#29dfd0'); return o; }
+    if (c === 'B') { px(0, 0, T, T, '#3d3d45'); g.fillStyle = '#1c1c21'; for (let y = 0; y < T; y += 8) { g.fillRect(0, y + 7, T, 1); const off = (y / 8) % 2 ? 8 : 0; for (let x = off; x < T; x += 16) g.fillRect(x, y, 1, 8); } px(0, 0, T, 1, '#55555e'); return o; }
+    if (c === 'T') { speck('#2a2a30', ['#34343b', '#202026'], 14); px(0, 0, 3, T, '#45454e'); px(T - 3, 0, 3, T, '#18181c'); return o; }
+  }
   if (theme === 'end') {
     if (c === '#' || c === 'D' || c === 'G') { speck('#dcd9a3', ['#c9c58c', '#ece9bb', '#bdb97f'], 22); if (c === 'G') { px(0, 0, T, 4, '#b48ee0'); } return o; }
     if (c === 'B') { px(0, 0, T, T, '#e3dfa8'); g.fillStyle = '#bdb97f'; for (let y = 0; y < T; y += 16) { g.fillRect(0, y + 15, T, 1); g.fillRect((y / 16) % 2 ? 16 : 0, y, 1, 16); } return o; }
@@ -1437,6 +1462,7 @@ function drawHeroBody(p, x, y) {
   if (G.players === 2 && !p.noTag) { cx.fillStyle = p.id ? '#5ef07a' : '#ff8a8a'; cx.font = 'bold 9px monospace'; cx.textAlign = 'center'; cx.fillText((G.race ? '#' + C.number + ' ' : '') + C.name, x + 11, y - 8); }
 }
 function drawMob(m, x, y) {
+  if (m.type === 'warden') { drawWarden(m, x, y); return; } // [P2]
   const f = m.face, step = Math.floor(m.anim * 8) % 2;
   if (m.type === 'zombie') {
     rect(x + 3, y, 16, 12, '#5a9a5a'); rect(x + 3, y, 16, 3, '#2e5e2e');
@@ -1531,6 +1557,7 @@ function drawItem(it, x, y) {
 }
 function drawBackground() {
   const th = G.lvl && G.lvl.theme, now = performance.now() / 1000;
+  if (th === 'cherry' || th === 'deep') { drawNewWorldBg(th, now); return; } // [P2]
   if (th === 'nether') {
     const grd = cx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#1a0303'); grd.addColorStop(1, '#6a1505');
     cx.fillStyle = grd; cx.fillRect(0, 0, W, H);
@@ -1715,17 +1742,17 @@ function drawTitle() {
   text('YOUR PROGRESS', R0 + 14, 208, 14, '#ffd84a'); text('BEST TIME', R0 + 250, 208, 10, '#aaa', 'right'); text('BEST PTS', R0 + 340, 208, 10, '#aaa', 'right'); text('PLAYS', R0 + 418, 208, 10, '#aaa', 'right');
   let any = false;
   LEVEL_ORDER.forEach((n, i) => {
-    const e = recs[String(n)] || {}, y = 230 + i * 20, plays = num(e.plays) || 0, clears = num(e.clears) || 0;
+    const e = recs[String(n)] || {}, y = 228 + i * 17, plays = num(e.plays) || 0, clears = num(e.clears) || 0;
     if (plays || clears) any = true;
     const world = n === 4 || n === 7 ? '#ff8a5a' : n === 5 || n === 8 ? '#d7a6ff' : '#9fe07a';
-    text((clears ? '✓ ' : plays ? '· ' : '  ') + (LEVEL_NAME[n] || '').replace('BOSS: ', '').replace('THE END: SLAY THE DRAGON', 'ENDER DRAGON'), R0 + 14, y, 11, plays ? world : '#555');
+    text((clears ? '✓ ' : plays ? '· ' : '  ') + (LEVEL_NAME[n] || '').replace('BOSS: ', '').replace('THE END: SLAY THE DRAGON', 'ENDER DRAGON').replace('TELEPORTED: ', ''), R0 + 14, y, 11, plays ? world : '#555');
     text(num(e.bestTime) != null ? fmtTime(e.bestTime) : '--', R0 + 250, y, 11, '#fff', 'right');
     text(num(e.bestPts) != null ? String(e.bestPts) : '--', R0 + 340, y, 11, '#ffd84a', 'right');
     text(String(plays), R0 + 418, y, 11, '#ccc', 'right');
   });
-  if (!any) text('No levels played yet. Your runs are saved here.', R0 + 216, 402, 11, '#aaa', 'center');
-  else text('✓ cleared   · played, not cleared yet', R0 + 216, 402, 10, '#aaa', 'center');
-  if (sv) text(`L: CONTINUE ${MAPS[sv.map].name} ${sv.li + 1}/${MAPS[sv.map].levels.length} (${DIFF[DKEYS[sv.diffIdx]].name})`, R0 + 216, 424, 12, '#7fe0ff', 'center');
+  if (!any) text('No levels played yet. Your runs are saved here.', R0 + 216, 420, 11, '#aaa', 'center');
+  else text('✓ cleared   · played, not cleared yet', R0 + 216, 420, 10, '#aaa', 'center');
+  if (sv) text(`L: CONTINUE ${MAPS[sv.map].name} ${sv.li + 1}/${MAPS[sv.map].levels.length} (${DIFF[DKEYS[sv.diffIdx]].name})`, R0 + 216, 446, 12, '#7fe0ff', 'center');
   if (Math.floor(t * 2) % 2) text(sv ? 'PRESS ENTER FOR NEW GAME' : 'PRESS ENTER', W / 2, 512, 20, '#fff', 'center');
   text(`A: ACHIEVEMENTS ${achGot.size}/${Object.keys(ACH).length}`, W - 16, 30, 13, '#ffd84a', 'right');
 }
@@ -1735,9 +1762,10 @@ function drawMaps() {
   text('CHOOSE YOUR WORLD', W / 2, 60, 34, '#ffd84a', 'center');
   const t = performance.now() / 1000;
   MAPS.forEach((m, i) => {
-    const sel = i === G.map, x = W / 2 - 435 + i * 295, y = 90 + (sel ? Math.sin(t * 4) * 3 : 0), w = 280, h = 230;
-    const bg = ['#5c94fc', '#5a1205', '#120a1e'][i];
-    rect(x, y, w, h, bg); rect(x, y + h - 40, w, 40, ['#5fb83a', '#6e1f1f', '#dcd9a3'][i]); rect(x, y + h - 40, w, 6, ['#7fd650', '#b0442f', '#ece9bb'][i]);
+    const n4 = MAPS.length > 3, w = n4 ? 224 : 280, gap = n4 ? 9 : 15, sel = i === G.map, x = W / 2 - (MAPS.length * w + (MAPS.length - 1) * gap) / 2 + i * (w + gap), y = 90 + (sel ? Math.sin(t * 4) * 3 : 0), h = 230; // [P2] room for a 4th world
+    const bg = ['#5c94fc', '#5a1205', '#120a1e', '#ffc8e0'][i];
+    rect(x, y, w, h, bg); rect(x, y + h - 40, w, 40, ['#5fb83a', '#6e1f1f', '#dcd9a3', '#2f2f36'][i]); rect(x, y + h - 40, w, 6, ['#7fd650', '#b0442f', '#ece9bb', '#29dfd0'][i]);
+    if (i === 3) { rect(x + 20, y + 120, 10, 70, '#4a2a3a'); rect(x - 2, y + 96, 60, 34, '#ff9ccb'); rect(x + 180, y + 110, 34, 80, '#14081f'); rect(x + 186, y + 116, 22, 68, '#9b4dff'); }
     if (i === 1) { rect(x + 30, y, 14, h - 40, '#ffb03b'); rect(x + 220, y, 14, h - 40, '#e8581a'); }
     if (i === 2) { rect(x + 120, y + 60, 40, 130, '#140b22'); rect(x + 132, y + 48, 16, 12, '#ff9ae6'); }
     cx.strokeStyle = sel ? '#ffd84a' : '#555'; cx.lineWidth = sel ? 5 : 2; cx.strokeRect(x, y, w, h);
@@ -1746,7 +1774,7 @@ function drawMaps() {
     text('MAP DIFFICULTY: ' + m.tier, x + w / 2, y + 96, 12, '#fff', 'center');
     text(m.desc[0], x + w / 2, y + 130, 12, '#eee', 'center'); text(m.desc[1], x + w / 2, y + 150, 12, '#eee', 'center');
     text('Starts with ' + SWORDS[m.sword].n + ' sword', x + w / 2, y + 172, 11, '#bbb', 'center');
-    text('Inspired by:', x + w / 2, y + 190, 10, '#ffd84a', 'center'); text(m.insp, x + w / 2, y + 204, 10, '#ffe9a0', 'center');
+    text('Inspired by:', x + w / 2, y + 188, 10, '#ffd84a', 'center'); { const ip = n4 ? m.insp.split(' x ') : [m.insp]; text(ip[0], x + w / 2, y + 201, 10, '#ffe9a0', 'center'); if (ip[1]) text('x ' + ip[1], x + w / 2, y + 213, 10, '#ffe9a0', 'center'); } // [P2] wrap for 4 cards
     const best = store.get('bb_best_' + i + '_' + DKEYS[G.diffIdx], null);
     if (best != null) text('BEST ' + fmtTime(best), x + w / 2, y + h - 14, 12, '#111', 'center');
   });
@@ -1826,6 +1854,7 @@ function render() {
     text('P / Esc resume    X quit to title    M sound', W / 2, 462, 15, '#fff', 'center');
   }
   if (G.state === 'shop') drawShop();
+  if (G.state === 'inv') drawInventory();
   if (G.state === 'over') { panel(W / 2 - 220, 190, 440, 150); text('GAME OVER', W / 2, 245, 40, '#ff3b3b', 'center'); text('Press Enter for title', W / 2, 300, 14, '#fff', 'center'); }
   if (G.state === 'results') {
     panel(W / 2 - 300, 120, 600, 300); text('RACE RESULTS', W / 2, 165, 36, '#ffd84a', 'center');
@@ -1893,6 +1922,7 @@ function pollPads() {
         if (b(0)) now.add('Enter'); if (b(1)) now.add('Escape');
       }
       if (b(9)) now.add('Escape'); // Start = pause
+      if (b(8) && (G.state === 'play' || G.state === 'inv')) now.add('KeyI'); // Select = inventory
       if (!G.padSeen) { G.padSeen = true; banner('GAMEPAD CONNECTED', 1.5); }
     }
     for (const c of now) if (!padHeld[i].has(c)) { pressed[c] = true; keys[c] = true; }
@@ -1976,13 +2006,14 @@ function updateWorldFX(dt) {
 function drawWorldFX() {
   const dark = G.lvl && G.lvl.theme === 'over' ? skyLevel() : 0;
   if (dark > 0) rect(0, 0, W, H, `rgba(6,8,30,${(dark * (G.storm ? 0.62 : 0.52)).toFixed(3)})`);
-  if (G.flash > 0) rect(0, 0, W, H, `rgba(230,240,255,${(G.flash * 2.4).toFixed(3)})`);
+  if (G.lvl && G.lvl.theme === 'deep') { const wd = G.warden && !G.warden.dead; rect(0, 0, W, H, `rgba(0,4,8,${(wd ? 0.42 + 0.2 * Math.sin(performance.now() / 260) : 0.22).toFixed(3)})`); } // [P2] darkness effect
+  if (G.flash > 0) rect(0, 0, W, H, G.lvl && G.lvl.theme === 'deep' ? `rgba(155,77,255,${Math.min(1, G.flash).toFixed(3)})` : `rgba(230,240,255,${(G.flash * 2.4).toFixed(3)})`);
 }
 function drawFXHud() {
   if (!G.lvl) return;
   const bits = [];
   if (G.lvl.theme === 'over') bits.push(G.night ? (G.storm ? 'NIGHT + STORM' : 'NIGHT') : 'DAY');
-  bits.push('BLOCKS ' + (G.blocks || 0) + '/' + MAX_BLOCKS);
+  bits.push('I: INVENTORY'); bits.push('BLOCKS ' + (G.blocks || 0) + '/' + MAX_BLOCKS);
   if (G.perks && G.perks.size) bits.push('PERKS: ' + [...G.perks].map(k => PERKS[k].n).join(', '));
   rect(0, H - 24, W, 24, 'rgba(0,0,0,.45)');
   text(bits.join('   |   ') + (G.state === 'play' ? '   |   CROUCH+SWORD: mine   BUILD: ' + (G.diff.crazy ? '(crazy: bombs)' : 'E / \'') : ''), 12, H - 8, 11, '#e6e6e6');
@@ -2010,6 +2041,9 @@ const ACH = {
   sunburn: { n: 'SUNBURN',            d: 'A zombie or skeleton burns in daylight' },
   charged: { n: 'SHOCKING!',          d: 'See a charged creeper explode' },
   morph:   { n: 'UNDERCOVER CREEPER', d: 'Explode as a morphed creeper' },
+  portal:  { n: 'TOURIST',            d: 'Step through the Cherry Grove portal' },
+  warden:  { n: 'SILENCE!',           d: 'Defeat the Warden' },
+  rich:    { n: 'FILTHY RICH',        d: 'Own 5 diamonds' },
 };
 let achGot = (() => { const v = store.get('bb_ach', []); return new Set(Array.isArray(v) ? v.filter(k => ACH[k]) : []); })();
 const stat = Object.create(null); // lifetime counters for this session
@@ -2084,6 +2118,7 @@ function openChest(p, it) {
   if (k === 'elytra') { p.elytra = true; banner(`${R.n}: ELYTRA! HOLD JUMP WHILE FALLING TO GLIDE`, 2.2); }
   else { p.weapon = { k, ammo: WEAPONS[k].ammo }; banner(`${R.n}: ${WEAPONS[k].n}! PRESS FIRE (G / R-SHIFT)`, 2.2); }
   floatText(midX(it), it.y - 16, R.n + '!', R.c);
+  giveValuables(p, 1 + RARITY.indexOf(R), it); // [P2] valuables for the inventory
 }
 function useWeapon(p) {
   const w = p.weapon; if (!w) return;
@@ -2231,10 +2266,10 @@ function updateFeatures2(dt) {
     if (p.morph > 0) { p.morph -= dt; if (p.morph <= 0 || p.dead) { p.morph = 0; if (!p.dead) floatText(midX(p), p.y - 14, 'MORPH WORE OFF', '#aaa'); } }
   }
   if (G.toasts) { for (const t of G.toasts) t.t -= dt; G.toasts = G.toasts.filter(t => t.t > 0).slice(0, 3); }
-  updateWolves(dt); recordGhost(dt);
+  updateWolves(dt); recordGhost(dt); updateSculk(dt);
 }
 function drawWorld2() { // world space (inside drawWorld's camera transform)
-  drawGhost();
+  drawGhost(); drawWorld3();
   if (G.wolves && !G.race) for (const w of G.wolves) drawWolf(w);
   for (const pr of G.proj) {
     if (pr.kind === 'parrow') { cx.save(); cx.translate(midX(pr), midY(pr)); cx.rotate(Math.atan2(pr.vy, pr.vx)); rect(-7, -1, 14, 2, '#c8a070'); rect(5, -2, 3, 4, '#7fe0ff'); rect(-8, -2, 3, 4, '#fff'); cx.restore(); }
@@ -2274,10 +2309,216 @@ function drawAch() {
   rect(0, 0, W, H, 'rgba(5,5,15,.85)');
   text(`ACHIEVEMENTS  ${achGot.size}/${Object.keys(ACH).length}`, W / 2, 60, 28, '#ffd84a', 'center');
   Object.entries(ACH).forEach(([k, a], i) => {
-    const col = i % 2, row = Math.floor(i / 2), x = 70 + col * 430, y = 100 + row * 54, got = achGot.has(k);
-    panel(x, y, 400, 46); text((got ? '★ ' : '☆ ') + a.n, x + 14, y + 20, 13, got ? '#ffd84a' : '#777'); text(a.d, x + 14, y + 37, 10, got ? '#ddd' : '#666');
+    const col = i % 2, row = Math.floor(i / 2), x = 70 + col * 430, y = 84 + row * 45, got = achGot.has(k);
+    panel(x, y, 400, 40); text((got ? '★ ' : '☆ ') + a.n, x + 14, y + 17, 12, got ? '#ffd84a' : '#777'); text(a.d, x + 14, y + 32, 10, got ? '#ddd' : '#666');
   });
   text('A / Esc: back', W / 2, H - 20, 13, '#fff', 'center');
+}
+
+
+// =====================================================================
+// [P2 pt.3] Cherry Grove + Ancient City world · sculk & the Warden · inventory
+// =====================================================================
+const VALUABLES = {
+  gold:     { n: 'GOLD INGOT', pts: 100, w: 40 },
+  amethyst: { n: 'AMETHYST',   pts: 150, w: 25 },
+  emerald:  { n: 'EMERALD',    pts: 200, w: 20 },
+  diamond:  { n: 'DIAMOND',    pts: 400, w: 12 },
+  echo:     { n: 'ECHO SHARD', pts: 500, w: 3 },
+};
+function giveValuables(p, n, at, force, count) {
+  G.valuables = G.valuables || {};
+  const keys = Object.keys(VALUABLES), total = keys.reduce((a, k) => a + VALUABLES[k].w, 0);
+  const got = {};
+  for (let i = 0; i < (force ? count : n); i++) {
+    let k = force;
+    if (!k) { let r = rand(0, total); k = keys[keys.length - 1]; for (const q of keys) { if ((r -= VALUABLES[q].w) <= 0) { k = q; break; } } }
+    G.valuables[k] = Math.min(999, (G.valuables[k] || 0) + 1); got[k] = (got[k] || 0) + 1;
+    if (p && p.score != null) p.score += VALUABLES[k].pts;
+  }
+  let dy = 0; for (const k in got) { floatText(midX(at), at.y - 34 - dy, `+${got[k]} ${VALUABLES[k].n}`, k === 'diamond' ? '#4ee6e0' : k === 'emerald' ? '#3ddc5a' : k === 'echo' ? '#29dfd0' : k === 'amethyst' ? '#c77dff' : '#ffd84a'); dy += 16; }
+  if ((G.valuables.diamond || 0) >= 5) unlock('rich');
+}
+
+// ---- backgrounds for the new world ----
+function drawNewWorldBg(th, now) {
+  const wrap = (i, sp, par) => ((i * sp - G.cam * par) % (W + sp) + W + sp) % (W + sp) - sp / 2;
+  if (th === 'cherry') {
+    const grd = cx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#ffc2df'); grd.addColorStop(1, '#fff3f8');
+    cx.fillStyle = grd; cx.fillRect(0, 0, W, H);
+    rect(820, 50, 48, 48, '#fff6d8');
+    for (let i = 0; i < 6; i++) { const x = wrap(i, 400, 0.25); cx.fillStyle = '#f5b3d0'; cx.beginPath(); cx.ellipse(x + 100, 470, 170, 120 + (i % 2) * 30, 0, Math.PI, 0); cx.fill(); }
+    for (let i = 0; i < 8; i++) { // cherry trees
+      const x = wrap(i, 230, 0.5), base = 470 - (i % 3) * 10;
+      rect(x + 40, base - 120, 12, 120, '#4a2a3a'); rect(x + 52, base - 90, 20, 8, '#4a2a3a');
+      rect(x, base - 170, 100, 56, '#ff9ccb'); rect(x + 14, base - 194, 70, 30, '#ffb7d5'); rect(x + 60, base - 112, 40, 20, '#ff8fc8'); rect(x + 8, base - 160, 18, 10, '#ffd6e5');
+    }
+    for (let i = 0; i < 40; i++) { // falling petals
+      const px0 = (i * 131 + now * 30 * (1 + (i % 3)) - G.cam * 0.6) % W, py = (i * 77 + now * 45 * (1 + (i % 2))) % H;
+      rect((px0 + W) % W + Math.sin(now * 2 + i) * 8, py, 4, 3, i % 2 ? '#ff8fc8' : '#ffd1e6');
+    }
+    return;
+  }
+  // deep dark / ancient city
+  const grd = cx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#010305'); grd.addColorStop(1, '#0a1a20');
+  cx.fillStyle = grd; cx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { // city ruins: pillars and arches
+    const x = wrap(i, 300, 0.3), h = 220 + (i % 3) * 60;
+    rect(x, H - h, 46, h, '#12161b'); rect(x + 110, H - h + 30, 46, h, '#12161b'); rect(x, H - h, 156, 26, '#151a20'); rect(x + 46, H - h + 26, 64, 18, '#0e1216');
+  }
+  for (let i = 0; i < 6; i++) { // soul lanterns
+    const x = wrap(i, 330, 0.55), y = 190 + (i % 3) * 50, f = 0.18 + 0.08 * Math.sin(now * 3 + i);
+    cx.globalAlpha = f; cx.fillStyle = '#5ff2ff'; cx.beginPath(); cx.arc(x + 6, y + 8, 50, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+    rect(x + 5, y - 20, 2, 20, '#555'); rect(x, y, 12, 14, '#2b2b2b'); rect(x + 3, y + 3, 6, 8, '#5ff2ff');
+  }
+  for (let i = 0; i < 30; i++) { const x = (i * 97 + now * 12) % W, y = H - ((now * 20 * (1 + i % 3) + i * 61) % H); rect(x, y, 2, 2, i % 3 ? '#29dfd0' : '#0f4c57'); }
+}
+
+// ---- Ancient City: sculk shriekers summon the Warden ----
+function placeSensors() {
+  const L = G.lvl; L.sensors = []; G.shrieks = 0; G.warden = null;
+  if (L.theme !== 'deep') return;
+  for (const f of [0.17, 0.29, 0.44, 0.6, 0.72, 0.86]) {
+    for (let k = 0; k < 8; k++) {
+      const col = clamp(Math.floor(L.w * f) + k * 2 - 4, 12, L.w - 14);
+      if (Math.abs(col - L.cpCol) <= 3 || L.doors.some(d => Math.abs(d.col - col) <= 2) || L.gates.some(g => Math.abs(g.col - col) <= 2)) continue;
+      const sp = surfaceAt(col, 12); if (!sp) continue;
+      L.sensors.push({ x: col * T + 6, y: sp.y + 1, cd: 0, t: 0 }); break;
+    }
+  }
+}
+function updateSculk(dt) {
+  const L = G.lvl; if (!L.sensors || !L.sensors.length || G.state !== 'play') return;
+  for (const s0 of L.sensors) {
+    s0.cd = Math.max(0, s0.cd - dt); s0.t = Math.max(0, s0.t - dt);
+    if (s0.cd > 0) continue;
+    const noisy = alive().find(p => Math.abs(midX(p) - (s0.x + 10)) < 80 && Math.abs(p.y + p.h - (s0.y + 12)) < 70 && !p.crouch && Math.abs(p.vx) > 120);
+    if (!noisy) continue;
+    s0.cd = 3; s0.t = 1; G.shrieks = (G.shrieks || 0) + 1; SFX.ghast(); G.shake = Math.max(G.shake, 0.2);
+    floatText(s0.x + 10, s0.y - 10, 'SHRIEK!', '#29dfd0');
+    if (G.warden && !G.warden.dead) continue;
+    if (G.shrieks >= 3) spawnWarden(noisy); else banner(`SCULK SHRIEKER ${G.shrieks}/3: HOLD CROUCH TO SNEAK PAST`, 1.8);
+  }
+}
+function spawnWarden(p) {
+  G.shrieks = 0;
+  for (const dir of [-1, 1]) for (const d of [320, 260, 380, 200]) {
+    const col = clamp(Math.floor((midX(p) + dir * d) / T), 10, G.lvl.w - 12), sp = surfaceAt(col, 57);
+    if (!sp || Math.abs(col - G.lvl.cpCol) <= 3) continue;
+    const m = makeMob('warden', sp.x, sp.y); Object.assign(m, { w: 34, h: 56, hp: G.diff.crazy ? 50 : 30, maxhp: 30, active: true, face: -dir, boom: 4 });
+    unstick(m); G.lvl.mobs.push(m); G.warden = m;
+    burst(midX(m), m.y + m.h, '#0f4c57', 30, 240, 5); SFX.roar && SFX.roar(); banner('THE WARDEN EMERGES! RUN... OR FIGHT', 2.2); G.shake = 0.7;
+    return;
+  }
+}
+function updateWarden(m, dt) {
+  const tgt = nearest(m);
+  if (tgt && Math.abs(midX(tgt) - midX(m)) > 30) walkToward(m, tgt, 78 * G.diff.spd, dt); else m.vx = 0;
+  m.boom -= dt;
+  if (tgt && m.boom <= 0 && Math.hypot(midX(tgt) - midX(m), midY(tgt) - midY(m)) < 420) { // sonic boom: passes through walls
+    m.boom = 5.5; const ax = midX(tgt) - midX(m), ay = midY(tgt) - midY(m), len = Math.hypot(ax, ay) || 1;
+    G.proj.push({ kind: 'sonic', x: midX(m) - 10, y: m.y + 14, w: 20, h: 20, vx: ax / len * 360, vy: ay / len * 360, life: 2.5 });
+    SFX.roar && SFX.roar(); floatText(midX(m), m.y - 12, 'SONIC BOOM!', '#29dfd0');
+  }
+  m.vy += GRAV * dt; moveBody(m, dt);
+  if (m.y > ROWS * T + 60) { m.dead = true; G.warden = null; return; }
+  for (const p of G.p) if (!p.dead && overlap(p, m) && m.cd <= 0) { if (p.star > 0) { hurtMob(m, 3, 0, p); m.cd = 0.5; } else if (hurtPlayer(p, 2, midX(m), 520, 380, 'boss')) m.cd = 1.1; }
+}
+function drawWarden(m, x, y) {
+  const f = m.face, step = Math.abs(m.vx) > 10 ? Math.floor(m.anim * 6) % 2 : 0, hurt = m.hurt > 0;
+  const body = hurt ? '#5a2a2a' : '#0f3a44', dark = '#08232a';
+  rect(x + 3, y + 4, 28, 20, body); rect(x - 4, y, 8, 10, '#d9f6f2'); rect(x + 30, y, 8, 10, '#d9f6f2'); // horns
+  rect(x + 8, y + 10, 18, 6, dark);
+  rect(x + 2, y + 24, 30, 20, body); rect(x + 10, y + 28, 14, 12, '#29dfd0'); rect(x + 13, y + 31, 8, 6, '#bff8f2'); // glowing chest
+  rect(f > 0 ? x + 30 : x - 6, y + 24, 8, 22, dark); rect(f > 0 ? x - 6 : x + 30, y + 26, 8, 20, dark);
+  rect(x + 5, y + 44, 10, 12 - step * 3, dark); rect(x + 19, y + 44, 10, 9 + step * 3, dark);
+  const mh = m.maxhp || 30; rect(x - 4, y - 10, 42, 5, '#222'); rect(x - 4, y - 10, 42 * Math.max(0, m.hp) / mh, 5, '#29dfd0');
+}
+function drawWorld3() { // world-space extras: sculk sensors, the cherry portal, sonic booms
+  const L = G.lvl;
+  if (L.sensors) for (const s0 of L.sensors) {
+    rect(s0.x, s0.y, 20, 12, '#0b2d35'); rect(s0.x + 2, s0.y - 4, 16, 4, '#d9f6f2');
+    for (let i = 0; i < 3; i++) rect(s0.x + 3 + i * 6, s0.y + 3, 3, 3, s0.t > 0 ? '#ffffff' : '#29dfd0');
+    if (s0.t > 0) { cx.globalAlpha = s0.t; cx.strokeStyle = '#29dfd0'; cx.lineWidth = 3; for (let r = 0; r < 3; r++) { cx.beginPath(); cx.arc(s0.x + 10, s0.y, 14 + (1 - s0.t) * 60 + r * 14, Math.PI, 0); cx.stroke(); } cx.globalAlpha = 1; }
+  }
+  if (G.level === 9 && L.flagX > 0) { // nether-style portal around the goal
+    const px0 = L.flagX - 26, top = 9 * T, now = performance.now() / 1000;
+    rect(px0, top, 64, 6 * T, '#14081f'); 
+    for (let yy = top + 8; yy < 15 * T - 2; yy += 6) { const sh = Math.sin(now * 4 + yy / 14) * 6; rect(px0 + 10 + sh * 0.5, yy, 44, 5, (Math.floor(yy / 6) + Math.floor(now * 6)) % 3 ? '#9b4dff' : '#c992ff'); }
+    rect(px0, top, 64, 8, '#14081f'); rect(px0, top, 8, 6 * T, '#14081f'); rect(px0 + 56, top, 8, 6 * T, '#14081f');
+    text('PORTAL', px0 + 32, top - 8, 12, '#c992ff', 'center');
+  }
+  for (const pr of G.proj) if (pr.kind === 'sonic') { cx.strokeStyle = '#29dfd0'; cx.lineWidth = 3; for (let r = 0; r < 3; r++) { cx.beginPath(); cx.arc(midX(pr), midY(pr), 6 + r * 6, 0, Math.PI * 2); cx.stroke(); } }
+}
+
+// ---- Minecraft-style inventory (I / Tab / gamepad Select) ----
+function itemIcon(k, x, y) {
+  const P = (a, b, w, h, c) => rect(x + a, y + b, w, h, c);
+  switch (k) {
+    case 'diamond': P(10, 4, 12, 4, '#a6fff8'); P(6, 8, 20, 6, '#4ee6e0'); P(10, 14, 12, 6, '#2bb3ad'); P(14, 20, 4, 6, '#1d8580'); break;
+    case 'emerald': P(12, 2, 8, 4, '#a8ffbf'); P(8, 6, 16, 16, '#3ddc5a'); P(12, 22, 8, 4, '#1f8a36'); P(12, 8, 4, 8, '#c6ffd3'); break;
+    case 'gold': P(4, 12, 24, 10, '#ffd84a'); P(8, 8, 18, 6, '#ffe98a'); P(4, 20, 24, 2, '#b88a10'); break;
+    case 'amethyst': P(12, 2, 6, 24, '#c77dff'); P(6, 10, 6, 14, '#9b4dff'); P(18, 8, 6, 16, '#e0b3ff'); break;
+    case 'echo': P(8, 8, 16, 16, '#0f4c57'); P(12, 4, 8, 24, '#29dfd0'); P(4, 12, 24, 8, '#29dfd0'); P(13, 13, 6, 6, '#bff8f2'); break;
+    case 'coin': P(8, 4, 16, 24, '#ffd84a'); P(12, 8, 8, 16, '#e0a800'); break;
+    case 'key': P(4, 10, 10, 10, '#ffd84a'); P(7, 13, 4, 4, '#a07800'); P(14, 13, 14, 4, '#ffd84a'); P(24, 17, 4, 5, '#ffd84a'); break;
+    case 'block': P(4, 4, 24, 24, '#c4512c'); P(4, 11, 24, 1, '#7a2a12'); P(4, 19, 24, 1, '#7a2a12'); P(14, 4, 1, 7, '#7a2a12'); P(9, 12, 1, 7, '#7a2a12'); break;
+    case 'bow': P(8, 4, 4, 24, '#8b5a2b'); P(12, 2, 4, 4, '#8b5a2b'); P(12, 26, 4, 4, '#8b5a2b'); P(16, 4, 1, 24, '#ddd'); break;
+    case 'tnt': P(4, 6, 24, 20, '#d32f2f'); P(4, 12, 24, 8, '#eee'); P(9, 14, 14, 4, '#222'); break;
+    case 'pearl': P(8, 8, 16, 16, '#1e6b5c'); P(11, 11, 8, 8, '#3fd0a0'); P(13, 13, 3, 3, '#bfffee'); break;
+    case 'trident': P(14, 6, 4, 24, '#3fb6a6'); P(8, 2, 4, 8, '#7fe0ff'); P(14, 0, 4, 8, '#7fe0ff'); P(20, 2, 4, 8, '#7fe0ff'); break;
+    case 'morph': P(8, 4, 16, 24, '#ffd84a'); P(11, 8, 4, 4, '#2a6b2a'); P(17, 8, 4, 4, '#2a6b2a'); P(12, 16, 8, 6, '#2a6b2a'); break;
+    case 'elytra': P(4, 6, 10, 20, '#8f9bd6'); P(18, 6, 10, 20, '#8f9bd6'); P(6, 8, 6, 14, '#b8c2ff'); P(20, 8, 6, 14, '#b8c2ff'); break;
+    case 'shield': P(6, 4, 20, 24, '#8a5a2b'); P(6, 4, 20, 4, '#c0c0c0'); P(14, 4, 4, 24, '#c0c0c0'); break;
+    case 'sword': P(20, 2, 6, 6, '#e8e8e8'); P(16, 6, 6, 6, '#e8e8e8'); P(12, 10, 6, 6, '#e8e8e8'); P(6, 16, 8, 4, '#8b5a2b'); P(4, 20, 6, 8, '#6e4520'); break;
+    case 'bone': P(6, 13, 20, 6, '#f2f2e6'); P(4, 9, 6, 6, '#f2f2e6'); P(4, 17, 6, 6, '#f2f2e6'); P(22, 9, 6, 6, '#f2f2e6'); P(22, 17, 6, 6, '#f2f2e6'); break;
+    case 'book': P(6, 4, 20, 24, '#7a3fb0'); P(8, 6, 16, 20, '#a66bd6'); P(10, 10, 12, 2, '#ffd84a'); break;
+    default: P(8, 8, 16, 16, '#888');
+  }
+}
+function invItems() {
+  const out = [], V = G.valuables || {};
+  for (const k of ['diamond', 'emerald', 'gold', 'amethyst', 'echo']) if (V[k]) out.push({ ic: k, n: VALUABLES[k].n, c: V[k] });
+  if (G.coins) out.push({ ic: 'coin', n: 'COINS', c: G.coins });
+  if (G.keys) out.push({ ic: 'key', n: 'KEYS', c: G.keys });
+  if (G.blocks) out.push({ ic: 'block', n: 'BLOCKS', c: G.blocks });
+  G.p.forEach((p, i) => {
+    const tag = G.p.length > 1 ? `P${i + 1} ` : '';
+    if (p.weapon) out.push({ ic: p.weapon.k, n: tag + WEAPONS[p.weapon.k].n, c: p.weapon.k === 'trident' || p.weapon.k === 'morph' ? 1 : p.weapon.ammo });
+    if (p.elytra) out.push({ ic: 'elytra', n: tag + 'ELYTRA', c: 1 });
+    if (p.shield) out.push({ ic: 'shield', n: tag + 'SHIELD ' + Math.max(0, Math.round(p.shield.hp)) + '%', c: 1 });
+    if (G.wolves && G.wolves.some(w => w.owner === p.id)) out.push({ ic: 'bone', n: tag + 'WOLF', c: 1 });
+  });
+  if (G.perks) for (const k of G.perks) out.push({ ic: 'book', n: PERKS[k].n, c: 1 });
+  return out;
+}
+function drawInventory() {
+  rect(0, 0, W, H, 'rgba(0,0,0,.55)');
+  const x0 = W / 2 - 250, y0 = 50, pw = 500, ph = 444;
+  rect(x0, y0, pw, ph, '#c6c6c6'); rect(x0, y0, pw, 3, '#ffffff'); rect(x0, y0, 3, ph, '#ffffff'); rect(x0, y0 + ph - 3, pw, 3, '#555'); rect(x0 + pw - 3, y0, 3, ph, '#555');
+  cx.font = 'bold 16px monospace'; cx.textAlign = 'left'; cx.fillStyle = '#3f3f3f'; cx.fillText('Inventory', x0 + 16, y0 + 26);
+  // player preview + equipment column
+  rect(x0 + 16, y0 + 38, 150, 160, '#000'); rect(x0 + 18, y0 + 40, 146, 156, '#8b8b8b');
+  const p = G.p[0];
+  if (p) { cx.save(); cx.translate(x0 + 58, y0 + 60); cx.scale(3, 3); drawHeroBody({ ...p, vx: 0, onGround: true, face: 1, anim: 0, blocking: false, char: charOf(p) }, 0, 0); cx.restore(); }
+  const stats = [`SWORD: ${SWORDS[G.sword].n}`, `HEARTS: ${p ? p.hp : 0}/${p ? p.maxhp : 3}`, `LIVES: ${G.race ? (p ? p.lives : 0) : G.lives}`, `SCORE: ${G.p.reduce((a, q) => a + (q.score || 0), 0)}`, `ACHIEVEMENTS: ${achGot.size}/${Object.keys(ACH).length}`];
+  cx.font = 'bold 12px monospace'; stats.forEach((t0, i) => { cx.fillStyle = '#3f3f3f'; cx.fillText(t0, x0 + 184, y0 + 56 + i * 20); });
+  const worth = Object.entries(G.valuables || {}).reduce((a, [k, c]) => a + (VALUABLES[k] ? VALUABLES[k].pts * c : 0), 0);
+  cx.fillStyle = '#1d6b2e'; cx.fillText(`VALUABLES WORTH: ${worth} PTS`, x0 + 184, y0 + 160); cx.fillStyle = '#3f3f3f'; cx.fillText('Open chests + beat the Warden for more', x0 + 184, y0 + 180);
+  // 9x3 grid + hotbar, Minecraft style
+  const items = invItems(), S = 50, gx = x0 + (pw - 9 * S) / 2;
+  const slot = (sx, sy, it) => {
+    rect(sx, sy, S - 4, S - 4, '#8b8b8b'); rect(sx, sy, S - 4, 2, '#373737'); rect(sx, sy, 2, S - 4, '#373737'); rect(sx, sy + S - 6, S - 4, 2, '#ffffff'); rect(sx + S - 6, sy, 2, S - 4, '#ffffff');
+    if (!it) return; itemIcon(it.ic, sx + 7, sy + 7);
+    if (it.c > 1) { cx.font = 'bold 13px monospace'; cx.textAlign = 'right'; cx.fillStyle = '#3f3f3f'; cx.fillText(String(it.c), sx + S - 6, sy + S - 7); cx.fillStyle = '#fff'; cx.fillText(String(it.c), sx + S - 7, sy + S - 8); cx.textAlign = 'left'; }
+  };
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) slot(gx + c * S, y0 + 212 + r * S, items[9 + r * 9 + c]);
+  for (let c = 0; c < 9; c++) slot(gx + c * S, y0 + 212 + 3 * S + 10, items[c]);
+  cx.font = '10px monospace'; cx.fillStyle = '#3f3f3f';
+  const names = items.slice(0, 9).map(it => it.n.split(' ').slice(-1)[0].slice(0, 7));
+  names.forEach((nm, c) => { cx.textAlign = 'center'; cx.fillText(nm, gx + c * S + (S - 4) / 2, y0 + 212 + 4 * S + 18); }); cx.textAlign = 'left';
+  if (!items.length) text('Empty: open chests to find loot!', W / 2, y0 + 300, 14, '#fff', 'center');
+  text('I / Esc: close', W / 2, y0 + ph + 26, 13, '#fff', 'center');
 }
 
 // ---------- loop ----------

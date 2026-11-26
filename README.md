@@ -39,7 +39,7 @@
 ---
 
 ## Phase 2 refinements (team RuReSa)
-10 bugs fixed and 13 features added: gamepads, mine & build, day/night + thunderstorms, roguelike perks, loot chests (bow, TNT, ender pearl, trident, elytra, morph totem), mob morph, combos + crits + hit-stop, pogo, tamed wolf, 14 achievements (press **A** on the title), and ghost replays. See **PHASE2_REPORT.md**. New controls: **Crouch + Sword** = mine (on the ground) or pogo (in the air) · **E / '** = build · **G / R-Shift** = use loot weapon · pause quit is now **X**.
+16 bugs fixed and 16 features added: a new **Cherry Grove → Ancient City** world (portal, sculk shriekers, the Warden), a **Minecraft-style inventory** (press **I**) with valuables, gamepads, mine & build, day/night + thunderstorms, roguelike perks, loot chests (bow, TNT, ender pearl, trident, elytra, morph totem), mob morph, combos + crits + hit-stop, pogo, tamed wolf, 17 achievements (press **A** on the title), and ghost replays. See **PHASE2_REPORT.md**. New controls: **Crouch + Sword** = mine (on the ground) or pogo (in the air) · **E / '** = build · **G / R-Shift** = use loot weapon · pause quit is now **X**.
 
 ## More details
 
